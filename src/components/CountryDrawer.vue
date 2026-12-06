@@ -12,7 +12,13 @@
     <template #header>
       <div>
         <p class="text-xs font-semibold uppercase tracking-wide text-muted-color">Country</p>
-        <h2 :id="headingId" tabindex="-1" class="text-2xl font-bold outline-none">{{ name }}</h2>
+        <h2
+          :id="headingId"
+          tabindex="-1"
+          class="rounded-sm text-2xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {{ name }}
+        </h2>
       </div>
     </template>
 
