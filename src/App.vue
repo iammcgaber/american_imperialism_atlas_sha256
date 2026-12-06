@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CountrySelect from '@/components/CountrySelect.vue'
 import { useAtlasStore } from '@/stores/atlas'
@@ -40,8 +40,15 @@ const route = useRoute()
 const router = useRouter()
 const selectedCode = computed(() => (typeof route.params.code === 'string' ? route.params.code : null))
 
-function openCountry(code: string) {
-  router.push({ name: 'country', params: { code } })
+/**
+ * Opens a country picked in the search box and moves focus to the panel's heading, so keyboard and
+ * screen-reader users land on the timeline instead of having to tab across the map to reach it.
+ */
+async function openCountry(code: string) {
+  await router.push({ name: 'country', params: { code } })
+  await nextTick()
+  // The search box returns focus to itself as its list closes; move it on after that.
+  setTimeout(() => document.getElementById('country-drawer-title')?.focus(), 0)
 }
 
 const { dark } = useTheme()

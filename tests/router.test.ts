@@ -78,4 +78,12 @@ describe('router', () => {
   it('unknown paths are not-found', async () => {
     expect((await setup().go('/nope')).name).toBe('not-found')
   })
+
+  it('gives fixed pages their own document title', async () => {
+    const { go } = setup()
+    await go('/about')
+    expect(document.title).toBe('About · Atlas of American Imperialism')
+    await go('/country/ZZ')
+    expect(document.title).toBe('Page not found · Atlas of American Imperialism')
+  })
 })

@@ -2,6 +2,7 @@
   <div class="flex items-center gap-2">
     <label :for="inputId" class="sr-only">Find a country</label>
     <Select
+      ref="select"
       :model-value="modelValue"
       :options="options"
       option-label="label"
@@ -18,12 +19,13 @@
       size="small"
       class="w-56 md:w-72"
       @update:model-value="(code: string | null) => code && emit('select', code)"
+      @filter="highlightFirstMatch"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, nextTick, useId, useTemplateRef } from 'vue'
 import { COUNTRY_CODES, countryName } from '@/data/countries'
 
 const props = defineProps<{
@@ -52,4 +54,25 @@ const options = computed<Option[]>(() =>
     return { code, name, label: count ? `${name} (${count} documented)` : name }
   }).sort((a, b) => a.name.localeCompare(b.name)),
 )
+
+/** The parts of PrimeVue's Select used below. They are internal, so each is checked before use. */
+interface SelectInternals {
+  focusedOptionIndex?: number
+  findFirstFocusedOptionIndex?: () => number
+}
+
+const select = useTemplateRef<SelectInternals>('select')
+
+/**
+ * PrimeVue clears the highlighted option on every keystroke in the search field, so typing "Iran"
+ * and pressing Enter did nothing until the visitor also pressed the down arrow. Highlight the first
+ * match again after each keystroke, so Enter picks it (the usual combobox behaviour).
+ */
+async function highlightFirstMatch() {
+  await nextTick()
+  const instance = select.value
+  if (instance && typeof instance.findFirstFocusedOptionIndex === 'function') {
+    instance.focusedOptionIndex = instance.findFirstFocusedOptionIndex()
+  }
+}
 </script>

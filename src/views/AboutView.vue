@@ -15,11 +15,11 @@
       <h2 class="mt-8 text-xl font-semibold">Map data</h2>
       <p class="mt-2">
         Country boundaries come from
-        <a href="https://www.naturalearthdata.com/" class="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Natural Earth</a>,
+        <a href="https://www.naturalearthdata.com/" class="text-primary underline hover:no-underline" target="_blank" rel="noopener noreferrer">Natural Earth</a>,
         which is in the public domain. Borders shown are for reference and do not imply any position on
         disputed territory.
       </p>
-      <RouterLink :to="{ name: 'home' }" class="mt-8 inline-block text-primary hover:underline">
+      <RouterLink :to="{ name: 'home' }" class="mt-8 inline-block text-primary underline hover:no-underline">
         ← Back to the map
       </RouterLink>
     </article>

@@ -38,4 +38,16 @@ describe('CountrySelect', () => {
     expect(wrapper.emitted('select')).toEqual([['SG']])
     wrapper.unmount()
   })
+
+  it('selects the first match when the visitor types and presses Enter', async () => {
+    const wrapper = mountSelect()
+    await wrapper.get('[role="combobox"]').trigger('click')
+    const filter = document.querySelector<HTMLInputElement>('input[role="searchbox"]')!
+    filter.value = 'grenad'
+    filter.dispatchEvent(new Event('input'))
+    await new Promise((resolve) => setTimeout(resolve))
+    filter.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' }))
+    expect(wrapper.emitted('select')).toEqual([['GD']])
+    wrapper.unmount()
+  })
 })
