@@ -60,7 +60,25 @@ test('the production build ships a Content-Security-Policy', async ({ page }) =>
 
 test('the theme choice survives a reload', async ({ page }) => {
   await gotoAndWait(page, '/about', 'role=heading[name="About this atlas"]')
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  const isDark = () => page.evaluate(() => document.documentElement.classList.contains('app-dark'))
+  const before = await isDark()
+  // Desktop has a theme button in the header; phones have it in the header menu.
+  const menu = page.getByRole('button', { name: 'Menu' })
+  if (await menu.isVisible()) {
+    await menu.click()
+    await page.getByRole('menuitem', { name: before ? 'Light mode' : 'Dark mode' }).click()
+  } else {
+    await page.getByRole('button', { name: before ? 'Switch to light mode' : 'Switch to dark mode' }).click()
+  }
+  expect(await isDark()).toBe(!before)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+  await expect.poll(isDark).toBe(!before)
+})
+
+test('the phone menu opens About', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The header menu is only shown on phones')
+  await gotoAndWait(page, '/', '.leaflet-overlay-pane svg')
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('menuitem', { name: 'About' }).click()
+  await expect(page.getByRole('heading', { name: 'About this atlas' })).toBeVisible()
 })

@@ -20,5 +20,14 @@ for (const scheme of ['light', 'dark'] as const) {
       const problems = await axeProblems(page)
       expect(problems, problems.join('\n')).toEqual([])
     })
+
+    test('open phone menu has no WCAG A/AA violations', async ({ page, isMobile }) => {
+      test.skip(!isMobile, 'The header menu is only shown on phones')
+      await gotoAndWait(page, '/', '.leaflet-overlay-pane svg')
+      await page.getByRole('button', { name: 'Menu' }).click()
+      await expect(page.getByRole('menu')).toBeVisible()
+      const problems = await axeProblems(page)
+      expect(problems, problems.join('\n')).toEqual([])
+    })
   })
 }
