@@ -29,11 +29,11 @@ describe('checkUrls', () => {
   const entry = (sources: string) => md(`id: a\nsources:\n${sources}`)
 
   it('accepts http(s) links, nested in lists', () => {
-    const source = entry('  - id: s\n    url: https://example.org/x\n    archived_url: http://web.archive.org/x')
+    const source = entry('  - id: s\n    url: HTTPS://example.org/x\n    archived_url: http://web.archive.org/x')
     expect(() => buildIndex([{ file: 'a.md', source }])).not.toThrow()
   })
 
-  it.each(['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,<script>x</script>', 'vbscript:x', '//evil.example', 'example.org', '42'])(
+  it.each(['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,<script>x</script>', 'vbscript:x', '//evil.example', 'example.org', '42', 'https:example.org/source', 'https:/example.org/source', 'https:///example.org', 'https:\\\\example.org', ' https://example.org'])(
     'rejects %s',
     (url) => {
       const source = entry(`  - id: s\n    url: ${JSON.stringify(url)}`)

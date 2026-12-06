@@ -69,11 +69,16 @@ export function checkUrls(file: string, data: unknown, path = ''): void {
   }
 }
 
+/**
+ * The link is rendered as written, so it must be absolute exactly as written. The URL parser alone
+ * isn't enough: it reads `https:example.org` as `https://example.org`, while a browser resolves that
+ * same `href` against the page, to a path on the atlas itself.
+ */
 function isHttpUrl(value: unknown): boolean {
-  if (typeof value !== 'string') return false
+  if (typeof value !== 'string' || !/^https?:\/\/[^/\\]/i.test(value)) return false
   try {
-    const { protocol } = new URL(value)
-    return protocol === 'https:' || protocol === 'http:'
+    const { protocol, hostname } = new URL(value)
+    return (protocol === 'https:' || protocol === 'http:') && hostname !== ''
   } catch {
     return false
   }
