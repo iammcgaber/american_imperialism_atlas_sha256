@@ -21,13 +21,22 @@
       @update:model-value="(code: string | null) => code && emit('select', code)"
       @filter="highlightFirstMatch"
     />
+    <Button
+      label="Random"
+      icon="pi pi-sparkles"
+      title="Open a random documented country"
+      severity="secondary"
+      outlined
+      size="small"
+      @click="emit('select', pickRandomCountry(counts, modelValue))"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, useTemplateRef } from 'vue'
 import { COUNTRY_SEARCH_ID } from '@/a11y'
-import { COUNTRY_CODES, countryName } from '@/data/countries'
+import { COUNTRY_CODES, countryName, pickRandomCountry } from '@/data/countries'
 
 const props = defineProps<{
   counts: Map<string, number>
