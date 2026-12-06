@@ -4,7 +4,7 @@
     position="right"
     :modal="false"
     :dismissable="false"
-    class="w-full! md:w-[34rem]!"
+    class="w-full! md:w-[24rem]! lg:w-[30rem]!"
     :pt="{ root: { 'aria-labelledby': headingId }, content: { class: 'pt-0' } }"
     @update:visible="(open: boolean) => !open && emit('close')"
     @after-hide="restoreFocus"
