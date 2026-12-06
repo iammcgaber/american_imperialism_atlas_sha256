@@ -32,6 +32,7 @@
 import { computed, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CountrySelect from '@/components/CountrySelect.vue'
+import { COUNTRY_DRAWER_TITLE_ID } from '@/a11y'
 import { useAtlasStore } from '@/stores/atlas'
 import { useTheme } from '@/composables/useTheme'
 
@@ -48,7 +49,7 @@ async function openCountry(code: string) {
   await router.push({ name: 'country', params: { code } })
   await nextTick()
   // The search box returns focus to itself as its list closes; move it on after that.
-  setTimeout(() => document.getElementById('country-drawer-title')?.focus(), 0)
+  setTimeout(() => document.getElementById(COUNTRY_DRAWER_TITLE_ID)?.focus(), 0)
 }
 
 const { dark } = useTheme()

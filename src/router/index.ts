@@ -72,8 +72,9 @@ export function createAtlasRouter(
   const router = createRouter({ history, routes })
   router.beforeEach(createCountryGuard(index))
   // Pages with a fixed title set it here; the atlas view titles itself after the selected country.
-  router.afterEach((to) => {
-    if (typeof to.meta.title === 'string') document.title = `${to.meta.title} · ${SITE_TITLE}`
+  // Failed or cancelled navigations are skipped, so a slow fixed page can't retitle the page shown.
+  router.afterEach((to, _from, failure) => {
+    if (!failure && typeof to.meta.title === 'string') document.title = `${to.meta.title} · ${SITE_TITLE}`
   })
   return router
 }

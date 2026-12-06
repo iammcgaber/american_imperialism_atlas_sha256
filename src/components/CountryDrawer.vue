@@ -52,9 +52,10 @@ import { useAtlasStore } from '@/stores/atlas'
 import { countryName } from '@/data/countries'
 import type { InterventionDocument } from '@/data/types'
 import InterventionCard from './InterventionCard.vue'
+import { COUNTRY_DRAWER_TITLE_ID, focusCountrySearch } from '@/a11y'
 
 /** Labels the panel, and is where focus goes when a country is picked from the search box. */
-const headingId = 'country-drawer-title'
+const headingId = COUNTRY_DRAWER_TITLE_ID
 
 const props = defineProps<{ code?: string | null; event?: string | null }>()
 const emit = defineEmits<{ close: [] }>()
@@ -82,7 +83,7 @@ watch(
 /**
  * Remember where focus came from when it entered the panel (usually the search box) and send it back
  * there when the panel closes, so Escape or the close button doesn't drop keyboard users at the top
- * of the page.
+ * of the page. Without a usable opener, focus goes to the search box.
  */
 let returnFocusTo: HTMLElement | null = null
 
@@ -102,7 +103,11 @@ function restoreFocus() {
   const active = document.activeElement
   // Only if focus would otherwise be lost, not if the visitor has already moved it elsewhere.
   const lost = !active || active === document.body || !!active.closest('.p-drawer')
-  if (target?.isConnected && lost) target.focus()
+  if (!lost) return
+  if (target?.isConnected) target.focus()
+  // Fall back to the search box when nothing outside opened the panel (a direct link or history
+  // navigation) or the opener is gone (e.g. a map marker merged into a cluster).
+  if (!target?.isConnected || document.activeElement !== target) focusCountrySearch()
 }
 
 // Bring the event from the URL into view once its card is rendered.

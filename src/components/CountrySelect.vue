@@ -25,7 +25,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, useTemplateRef } from 'vue'
+import { COUNTRY_SEARCH_ID } from '@/a11y'
 import { COUNTRY_CODES, countryName } from '@/data/countries'
 
 const props = defineProps<{
@@ -35,7 +36,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ select: [code: string] }>()
 
-const inputId = `country-select-${useId()}`
+const inputId = COUNTRY_SEARCH_ID
 
 interface Option {
   code: string
