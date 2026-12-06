@@ -11,6 +11,9 @@ export const LICENSE_BADGE = '#p-license-host'
  *   aria-hidden on purpose and only bounce focus back inside the drawer.
  * - The Select list keeps focus on its search input and marks the active option with
  *   aria-activedescendant, so its scroll container doesn't need to be focusable itself.
+ * One WCAG exception is applied: small-country markers on the map may be under 24px
+ * (`target-size`), because the "Find a country" search on every page opens the same countries.
+ * WCAG 2.5.8 exempts targets with an equivalent control on the page.
  */
 export async function axeProblems(page: Page): Promise<string[]> {
   const results = await new AxeBuilder({ page })
@@ -20,9 +23,15 @@ export async function axeProblems(page: Page): Promise<string[]> {
     .exclude('[data-pc-section="lastfocusableelement"]')
     .analyze()
   return results.violations
-    .map((v) => ({ ...v, nodes: v.nodes.filter((n) => !(v.id === 'scrollable-region-focusable' && n.target.join(' ').includes('p-select-list-container'))) }))
+    .map((v) => ({ ...v, nodes: v.nodes.filter((n) => !isExempt(v.id, n.html, n.target.join(' '))) }))
     .filter((v) => v.nodes.length > 0)
     .map((v) => `${v.id} (${v.impact}): ${v.help}\n    ${v.nodes.map((n) => n.target.join(' ')).join('\n    ')}`)
+}
+
+function isExempt(rule: string, html: string, target: string): boolean {
+  if (rule === 'scrollable-region-focusable') return target.includes('p-select-list-container')
+  if (rule === 'target-size') return /leaflet-marker-icon/.test(html)
+  return false
 }
 
 /** Pages worth checking, with something on each that shows it has finished rendering. */
