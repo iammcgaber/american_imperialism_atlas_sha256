@@ -9,6 +9,9 @@
       </RouterLink>
       <CountrySelect :counts="store.countsByCountry" :model-value="selectedCode" @select="openCountry" />
       <nav class="ml-auto flex items-center gap-1">
+        <RouterLink v-slot="{ navigate }" :to="{ name: 'quiz' }" custom>
+          <Button label="Quiz" text size="small" @click="navigate" />
+        </RouterLink>
         <RouterLink v-slot="{ navigate }" :to="{ name: 'about' }" custom>
           <Button label="About" text size="small" @click="navigate" />
         </RouterLink>
