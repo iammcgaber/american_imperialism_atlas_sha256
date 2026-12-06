@@ -31,6 +31,10 @@ describe('router', () => {
     expect((await go('/country/GB/shared-event')).name).toBe('event')
   })
 
+  it('serves the quiz', async () => {
+    expect((await setup().go('/quiz')).name).toBe('quiz')
+  })
+
   it('makes lowercase codes canonical', async () => {
     const route = await setup().go('/country/gt/guatemala-1954-coup')
     expect(route.fullPath).toBe('/country/GT/guatemala-1954-coup')
