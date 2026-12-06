@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
 
@@ -35,14 +36,19 @@ function isExempt(rule: string, html: string, target: string): boolean {
 }
 
 /** Pages worth checking, with something on each that shows it has finished rendering. */
-export const PAGES = [
+export const PAGES: { name: string; path: string; ready: string }[] = [
   { name: 'map', path: '/', ready: '.leaflet-overlay-pane svg' },
   { name: 'country with entries', path: '/country/IR', ready: 'role=heading[name="Iran"]' },
   { name: 'event', path: '/country/GT/guatemala-1954-coup', ready: 'role=heading[name="Guatemala"]' },
   { name: 'country without entries', path: '/country/NO', ready: 'text=No interventions have been documented' },
   { name: 'about', path: '/about', ready: 'role=heading[name="About this atlas"]' },
   { name: 'not found', path: '/no-such-page', ready: 'role=heading[name="Page not found"]' },
-] as const
+]
+
+// The quiz page is checked as soon as it exists in the app.
+if (existsSync(new URL('../src/views/QuizView.vue', import.meta.url))) {
+  PAGES.push({ name: 'quiz', path: '/quiz', ready: 'role=heading[name="Quiz"]' })
+}
 
 /**
  * Collects console errors, uncaught exceptions and Content-Security-Policy violations, so a test
