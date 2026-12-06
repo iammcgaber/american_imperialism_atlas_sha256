@@ -30,7 +30,7 @@ jobs:
       name: production
       url: ${{ steps.deploy.outputs.app && fromJSON(steps.deploy.outputs.app).live_url || '' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - id: deploy
